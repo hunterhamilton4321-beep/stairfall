@@ -1,8 +1,8 @@
 // The rider's view of the bike: suspension, steering, spinning wheels, arms that reach the bars.
-import * as THREE from 'three'; import { loader } from './world.js'; import { surface } from './materials.js'; import { clamp, lerp } from './track.js';
+import { file } from './files.js'; import * as THREE from 'three'; import { loader } from './world.js'; import { surface } from './materials.js'; import { clamp, lerp } from './track.js';
 const RAD = .37, FRONT = .62, REAR = -.60;
 export async function createBike(scene, tex) {
-  const { scene: g } = await loader.loadAsync(import.meta.env.BASE_URL + 'assets/bike.glb'), get = (n) => g.getObjectByName(n), S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const { scene: g } = await loader.loadAsync(file('bike.glb')), get = (n) => g.getObjectByName(n), S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   const lib = { rubber: S({ roughness: .82 }), paint: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .7, clearcoatRoughness: .16 }), alloy: S({ roughness: .34, metalness: .9 }), steel: S({ roughness: .28, metalness: 1 }), brass: S({ roughness: .2, metalness: 1 }), fabric: surface(tex, 'fabric', { scale: .04, normal: .7 }) };
   for (const m of Object.values(lib)) { const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a = 0.;'); }; m.customProgramCacheKey = () => 'bike' + k; }
   g.traverse((o) => { if (o.isMesh) { o.material = lib[o.material.name.split('.')[0]] || lib.paint; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });

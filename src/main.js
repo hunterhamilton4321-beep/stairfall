@@ -69,6 +69,9 @@ G.sim = (sec, fn) => { for (let i = 0, n = Math.round(sec / DT); i < n; i++) ste
   try {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is not available');
     const tex = await loadTextures(renderer.capabilities.getMaxAnisotropy(), (k) => { $('#bar i').style.width = k * 80 + '%'; }); createSky(scene, renderer); world = await buildWorld(renderer, scene, tex, track); [bike, ghost] = await Promise.all([createBike(scene, tex), createGhost(scene)]); G.world = world; G.bike = bike; world.shade.bike = post.bike = bike.root; $('#bar i').style.width = '92%';
-    size(); reset(); mode = 'loading'; hud(false); choose(prefs.mode); labels(); await renderer.compileAsync(scene, cam); draw(1 / 60); draw(1 / 60); mode = 'ready'; $('#bar').hidden = true; $('#menu').hidden = false; document.body.classList.add('ready');
-  } catch (e) { console.error(e); $('#blurb').textContent = `Stairfall could not start: ${e.message}. Try the latest Chrome, Edge, Firefox or Safari.`; $('#bar').hidden = true; }
+    size(); reset(); mode = 'loading'; hud(false); choose(prefs.mode); labels(); await renderer.compileAsync(scene, cam); draw(1 / 60); draw(1 / 60); mode = 'ready'; $('#bar').hidden = true; $('#menu').hidden = false; document.body.classList.add('ready'); { const u = new URL(location.href); if (u.searchParams.has('fresh')) { u.searchParams.delete('fresh'); history.replaceState(null, '', u); } }
+  } catch (e) {
+    // Straight after an update a browser can still hold part of the old version: fetch the page afresh once before giving up.
+    const u = new URL(location.href); if (!u.searchParams.has('fresh')) { u.searchParams.set('fresh', Date.now()); $('#blurb').textContent = 'Stairfall was just updated. Loading the new version.'; location.replace(u); return; }
+    console.error(e); $('#blurb').textContent = `Stairfall could not start: ${e.message}. Try the latest Chrome, Edge, Firefox or Safari.`; $('#bar').hidden = true; }
 })(); requestAnimationFrame(loop);

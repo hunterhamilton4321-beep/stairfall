@@ -1,12 +1,11 @@
 // Turns the level into meshes and dresses it: houses, plants, bunting, corner boards, start and finish.
-import * as THREE from 'three';
+import { file } from './files.js'; import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createShade } from './shade.js'; import { surface } from './materials.js'; import { buildLevel, rng } from './level.js'; import { shared, SUN_DIR, SUN_COLOR, SUN_POWER } from './sky.js';
-const A = import.meta.env.BASE_URL + 'assets/';
 export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export async function buildWorld(renderer, scene, tex, track) {
-  const lv = buildLevel(track), [bin, info, houses] = await Promise.all([fetch(A + 'light.bin').then((r) => r.arrayBuffer()), fetch(A + 'light.json').then((r) => r.json()), loader.loadAsync(A + 'houses.glb')]);
+  const lv = buildLevel(track), [bin, info, houses] = await Promise.all([fetch(file('light.bin')).then((r) => r.arrayBuffer()), fetch(file('light.json')).then((r) => r.json()), loader.loadAsync(file('houses.glb'))]);
   const light = Object.fromEntries(info.map((e) => [e.name, e]));
   for (const [name, p] of Object.entries(lv.parts)) {
     const g = new THREE.BufferGeometry(), n = p.pos.length / 3, far = name === 'terrainFar', L = light[name];

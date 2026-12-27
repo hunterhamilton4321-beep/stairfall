@@ -1,13 +1,12 @@
-import * as THREE from 'three';
+import { file } from './files.js'; import * as THREE from 'three';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'; import { shared, SUN_COLOR } from './sky.js';
-const T = import.meta.env.BASE_URL + 'assets/tex/';
 // Photo scans cover a different patch of wall than the texture coordinates assume: metres assumed / metres photographed.
 const TILE = { paving: 3 / 2, cobble: 1.6 / 1.5, rubble: 3 / 2, limestone: 1.5 / 3, wood: 2 / 1.5, clay: 1 / 2, ground: 5 / 2, soil: 1 };
 export async function loadTextures(aniso, onProgress) {
   const ld = new THREE.TextureLoader(), tex = {}, jobs = []; let done = 0;
-  const get = (key, file, srgb) => jobs.push(ld.loadAsync(T + file).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, aniso); t.repeat.setScalar(TILE[key.replace(/N$/, '')] || 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; tex[key] = t; onProgress?.(++done / jobs.length); }));
+  const get = (key, name, srgb) => jobs.push(ld.loadAsync(file('tex/' + name)).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(8, aniso); t.repeat.setScalar(TILE[key.replace(/N$/, '')] || 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; tex[key] = t; onProgress?.(++done / jobs.length); }));
   for (const n of ['paving', 'cobble', 'rubble', 'plaster', 'limestone', 'wood', 'clay', 'ground', 'soil', 'bark', 'fabric']) { get(n, n + '_c.webp', true); get(n + 'N', n + '_n.jpg'); }
-  get('foliage', 'foliage.webp', true); get('noise', 'noise.png'); for (const [k, u] of [['sky', 'uSky'], ['haze', 'uHaze']]) jobs.push(new EXRLoader().loadAsync(import.meta.env.BASE_URL + `assets/${k}.exr`).then((t) => { t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; shared[u].value = t; onProgress?.(++done / jobs.length); })); await Promise.all(jobs); shared.uNoise.value = tex.noise; return tex;
+  get('foliage', 'foliage.webp', true); get('noise', 'noise.png'); for (const [k, u] of [['sky', 'uSky'], ['haze', 'uHaze']]) jobs.push(new EXRLoader().loadAsync(file(`${k}.exr`)).then((t) => { t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; shared[u].value = t; onProgress?.(++done / jobs.length); })); await Promise.all(jobs); shared.uNoise.value = tex.noise; return tex;
 }
 // Our normal maps hold x, y and roughness. baked: vertices carry precomputed bounce light and far-away sun shadow.
 export function surface(tex, name, { baked = false, scale = 1, normal = 1, foliage = false, terrain = false, ...rest } = {}) {
