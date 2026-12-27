@@ -1,10 +1,10 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { buildTrack, TEST_SLOPE } from '../src/track.js'; import { createRide, DT } from '../src/physics.js'; import { botInput } from '../src/bot.js';
-const track = buildTrack(TEST_SLOPE), gap = track.gaps[0], K = 3.6;
+import { buildCourse } from '../src/track.js'; import { createRide, DT } from '../src/physics.js'; import { botInput, plans, speedPlan } from '../src/bot.js';
+const track = buildCourse(), gap = track.gaps[0], K = 3.6;
 // Rides at a chosen take-off speed, then brakes for the corner as hard as needed.
 export const ride = (kmh, corner = 26, maxT = 60) => {
   const r = createRide(track), log = { max: 0, air: 0, events: [] }; let lip = 0, land = 0, landT = 1e9;
-  while (r.t < maxT && !r.crashed && !(r.finished && r.speed < 1)) {
+  while (r.t < maxT && !r.crashed && r.s < 135) {
     const before = r.s;
     r.step(botInput(track, r, { speed: (s) => (s < gap.to - 1 ? kmh : s > gap.to - 1 && s < 126 ? (r.t > landT + 0.3 ? corner : 99) : 45) / K }));
     if (before < gap.from && r.s >= gap.from) lip = r.speed * K;
@@ -24,3 +24,14 @@ test('0 to 40 km/h in 2 to 3.5 s', () => { const r = createRide(track); while (r
 test('brakes work and never push backwards', () => { const r = createRide(track); while (r.speed * K < 35) r.step(botInput(track, r, { speed: () => 99 })); const s = r.s; let g = 0; while (r.speed > 0.01 && g++ < 900) r.step({ ...botInput(track, r, { speed: () => 0 }), brake: 1, pedal: 0 }); assert.ok(r.s - s > 3 && r.s - s < 14, `${r.s - s} m`); });
 test('hard braking runs wider than coasting', () => { const wide = (b) => { const r = createRide(track); r.speed = 10; r.vz = -10; r.vx = 0; const y = r.yaw; for (let i = 0; i < 40; i++) r.step({ steer: 1, brake: b }); return r.yaw - y; }; assert.ok(wide(1) < wide(0) * 0.85, `${wide(1)} ${wide(0)}`); });
 test('same inputs, same ride', () => { const a = ride(40), b = ride(40); assert.equal(a.r.x, b.r.x); assert.equal(a.r.t, b.r.t); });
+
+// --- the whole course ---
+export const full = (opt, take = []) => { const r = createRide(track), speed = plans(track, opt), log = []; let last = -1; while (r.t < 120 && !r.crashed && !r.finished) { r.step(botInput(track, r, { speed, take })); for (const e of r.events) if (e.type !== 'scrape' || r.t - last > .5) { log.push({ ...e, on: r.track.name, s: +r.s.toFixed(1), t: +r.t.toFixed(2) }); last = r.t; } r.events.length = 0; } return { r, log }; };
+if (process.env.TABLE) { const y = track.height(track.length - 1); console.log('length', track.length, 'end height', y.toFixed(2), track.branches.map((b) => `${b.name}: ${b.from}-${b.to} chord ${b.track.length.toFixed(1)} open ${b.open} shut ${b.shut} misses by ${(b.track.height(b.track.length - .01) - track.height(b.to)).toFixed(3)} grades ${b.track.segs.map((g) => g.grade.toFixed(2))}`));
+  for (const top of [30, 34, 38, 42, 46, 50, 60]) for (const take of [[], ['jump'], ['steps'], ['jump', 'steps']]) { const { r, log } = full({ skill: .8, top }, take); console.log(top, take.join('+') || 'road', r.finished ? 'FINISH ' + r.t.toFixed(2) : `${r.crashed} on ${r.track.name} at ${r.s.toFixed(1)}`, 'lands', log.filter((e) => e.type === 'land' && e.air > .3).map((e) => `${e.on}@${e.s} hit ${e.hit.toFixed(1)}`).join(', '), 'took', r.shortcuts.join('+')); } }
+const T = (skill, top, take) => { const { r } = full({ skill, top }, take); return r.finished ? r.t : Infinity; };
+test('the course is about 500 m and drops to the harbour', () => { assert.ok(track.finish > 470 && track.finish < 530); const y = track.height(track.length - 1); assert.ok(y > 2.6 && y < 4.5, `ends at ${y}`); });
+test('a careful and a quick rider both finish by road', () => { for (const [k, v] of [[.6, 38], [.8, 42], [.9, 50]]) assert.ok(T(k, v, []) < 90, `skill ${k} top ${v}`); });
+test('each shortcut can be ridden and saves time', () => { const road = T(.85, 50, []); for (const n of ['jump', 'steps']) { const t = T(.85, 50, [n]); assert.ok(t < road - .4, `${n}: ${t} against ${road}`); } });
+test('the big shortcut gap punishes a slow run', () => { const { r } = full({ skill: .8, top: 31 }, ['jump']); assert.equal(r.crashed, 'short'); });
+test('shortcuts meet the road without a step', () => { for (const b of track.branches) { for (const v of [0, 1, 2, 3, b.track.length - 2, b.track.length - .05]) { const p = b.track.at(v), q = track.project(p.x, p.z, v < 20 ? b.from + v : b.to - (b.track.length - v), 6); assert.ok(Math.abs(p.y - track.height(q.s)) < .05, `${b.name} at ${v}: ${p.y - track.height(q.s)}`); } } });

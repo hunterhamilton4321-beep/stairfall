@@ -14,5 +14,13 @@ First-person downhill bike racing. Three.js + Vite, published with GitHub Pages.
 - [ ] feedback
 
 ## Stage 2 - full course (~500 m, shortcuts, 2-3 gaps)
+- [x] course layout, branching shortcuts, speed-planning test rider
+- [x] walls with automatic openings, packed house rows, harbour quay
+- [x] corner boards, signs, bunting, laundry, planting, near/far house detail
+- [x] tests: holes, blocked lanes, 400 messy rides; pictures of every section; fps
+- [x] published
+- [ ] feedback (stages 1 and 2)
+
+Notes: after changing the course run `npm run light`. tests/level.test.mjs caught walls being dropped when their length was not a multiple of 0.25 m.
 ## Stage 3 - timer, Assisted/Manual, best times, ghost, menus
 ## Stage 4 - town detail, locals, lighting, full sound

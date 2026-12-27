@@ -10,7 +10,7 @@ export function createAudio() {
     mute(on) { if (c) out.gain.setTargetAtTime(on ? 0 : .8, c.currentTime, .05); },
     update(r, quiet) { if (!c) return; const t = c.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .06), v = r.crashed || quiet ? 0 : r.speed, k = clamp(v / 15, 0, 1.2); set(wind.g, .015 + k * k * .55 + (r.ground ? 0 : k * .1)); set(wind.f, 260 + k * 900); set(tyre.g, r.ground ? k * .5 : 0); set(tyre.f, 110 + k * 420); set(skid.g, r.ground && v > 1 ? r.skid * .2 : 0);
       if (v > 1 && !r.pedal && t > tick) { burst('highpass', 3800, 1, .028, .014); tick = t + Math.max(.022, .34 / v); }
-      if (r.ground && r.stairs && v > 0) { const s = Math.floor(r.s + .62) + Math.floor(r.s - .6 + .5); if (s !== last) { thump(105, 46, .10 + k * .30, .09); burst('bandpass', 700, .8, .05 + k * .12, .05, 260); last = s; } } },
+      if (r.ground && r.stairs && v > 0) { const q = r.track.stairAt(r.s), n = q ? q.tread : 1, a = r.s - (q ? q.from : 0), s = Math.floor((a + .62) / n) + Math.floor((a - .1) / n); if (s !== last) { thump(105, 46, .10 + k * .30, .09); burst('bandpass', 700, .8, .05 + k * .12, .05, 260); last = s; } } },
     land(hit) { const k = clamp(hit / 7, .1, 1); thump(120, 34, .5 + k * .45, .24); burst('lowpass', 900, .7, .5 * k, .2, 140); burst('bandpass', 2600, 3, .10 * k, .12, 1700); },
     scrape() { burst('bandpass', 1900, 1.5, .18, .14, 900); }, crash() { thump(95, 28, 1, .4); burst('lowpass', 2400, .6, .9, .4, 160); for (const [d, f] of [[.09, 2100], [.24, 1500], [.41, 2700]]) setTimeout(() => burst('bandpass', f, 9, .3, .2), d * 1000); },
   };

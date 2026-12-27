@@ -16,14 +16,26 @@ export const TUNE = {
   front: 0.62,                       // front axle ahead of the rider
 };
 
-export function createRide(track, tune = TUNE) {
-  const r = {};
+export function createRide(course, tune = TUNE) {
+  const r = {}; let track = course;
   r.reset = () => {
+    track = course;
     const p = track.at(track.spawn);
     Object.assign(r, { x: p.x, y: p.y, z: p.z, yaw: p.th, vx: 0, vy: 0, vz: 0, speed: 0, s: track.spawn, d: 0, steer: 0, lean: 0, pitch: Math.atan(track.slope(track.spawn)),
-      ground: true, air: 0, lastAir: 0, skid: 0, brake: 0, pedal: 0, t: 0, crashed: null, finished: false, stairs: false, lat: 0, events: [] });
+      ground: true, air: 0, lastAir: 0, skid: 0, brake: 0, pedal: 0, t: 0, crashed: null, finished: false, track, progress: track.spawn, shortcuts: [], stairs: false, lat: 0, events: [] });
   };
   const crash = (why, hit) => { r.crashed = why; r.events.push({ type: 'crash', why, hit }); };
+
+  // Which road are we on? Where a shortcut leaves or rejoins, the rider belongs to whichever lane they are nearer the middle of.
+  const place = (p) => {
+    if (track === course) {
+      for (const b of course.branches || []) if (p.s > b.from + 1 && p.s < b.from + b.open * 1.15 + 2) { const q = b.track.project(r.x, r.z, p.s - b.from, 6); if (q.s > 1 && Math.abs(q.d) / b.track.width(q.s) < Math.abs(p.d) / track.width(p.s) - 0.12) { r.on = b; track = r.track = b.track; if (!r.shortcuts.includes(b.name)) r.shortcuts.push(b.name); r.progress = b.from + q.s; return q; } }
+      r.progress = p.s; return p;
+    }
+    const b = r.on, L = track.length; r.progress = b.from + (p.s / L) * (b.to - b.from);
+    if (p.s < b.open + 1.5 || p.s > L - b.shut - 1.5) { const q = course.project(r.x, r.z, p.s < L / 2 ? b.from + p.s : b.to - (L - p.s), 8); if (p.s > L - 0.6 || Math.abs(q.d) / course.width(q.s) < Math.abs(p.d) / track.width(p.s) - 0.12) { track = r.track = course; r.progress = q.s; return q; } }
+    return p;
+  };
 
   r.step = (input) => {
     if (r.crashed) return;
@@ -65,7 +77,7 @@ export function createRide(track, tune = TUNE) {
     }
 
     r.x += r.vx * dt; r.z += r.vz * dt;
-    const p = track.project(r.x, r.z, r.s); r.s = p.s; r.d = p.d; r.speed = v;
+    const p = place(track.project(r.x, r.z, r.s)); r.s = p.s; r.d = p.d; r.speed = v;
 
     const gap = track.gapAt(r.s), h = track.height(r.s);
     if (r.ground) {
@@ -101,7 +113,7 @@ export function createRide(track, tune = TUNE) {
         r.yaw += clamp(wrap(p.th - r.yaw), -0.06, 0.06); if (into > 0.35) r.events.push({ type: 'scrape', hit: into, side: sg });
       }
     }
-    if (!r.finished && r.s >= track.finish) { r.finished = true; r.events.push({ type: 'finish', t: r.t }); }
+    if (!r.finished && track === course && r.s >= track.finish) { r.finished = true; r.events.push({ type: 'finish', t: r.t }); }
   };
   r.reset(); return r;
 }

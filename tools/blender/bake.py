@@ -1,7 +1,7 @@
 """Bakes soft sky light and bounced sunlight onto every vertex of the course. Reads out/level.*, writes public/assets/light.bin (RGB light, A sun visibility)."""
 import bpy, sys, os, json, math, time, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../..'); T0 = time.time(); SAMPLES = 160; SUNI = 11.0; RANGE = 8.0
-SUNC = np.array((1.0, .66, .38)); ALB = dict(paving=(.36, .29, .20), limestone=(.46, .39, .28), cobble=(.18, .15, .10), wood=(.35, .23, .13), rubble=(.23, .18, .115), plaster=(.60, .54, .46), terrain=(.27, .21, .08))
+SUNC = np.array((1.0, .66, .38)); ALB = dict(paving=(.36, .29, .20), limestone=(.46, .39, .28), cobble=(.18, .15, .10), wood=(.35, .23, .13), rubble=(.23, .18, .115), plaster=(.60, .54, .46), terrain=(.27, .21, .08), clay=(.35, .16, .08))
 bpy.ops.wm.read_factory_settings(use_empty=True); meta = json.load(open(ROOT + '/out/level.json')); raw = open(ROOT + '/out/level.bin', 'rb').read(); g2b = lambda a: np.stack([a[:, 0], -a[:, 2], a[:, 1]], 1); sun = np.array(meta['sun'])
 def sky(d):  # must match sky() in src/sky.js
     y = np.maximum(d[..., 1], 0); s = np.clip(d @ sun, 0, 1); q = (d @ sun * .5 + .5) ** 2
@@ -29,7 +29,7 @@ for h in meta['houses']:
 for o in list(bpy.data.objects):
     if o.name in src or (o.type == 'MESH' and o.name.endswith('_near')): bpy.data.objects.remove(o)
 for m in bpy.data.materials:
-    if m.name in alb and m.name not in ALB or m.name.split('.')[0] in alb and '.' in m.name:
+    if False or m.name.split('.')[0] in alb and '.' in m.name:
         m.use_nodes = True; b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
         if b: [m.node_tree.links.remove(l) for l in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value = (*alb[m.name.split('.')[0]], 1)
 sc.render.engine = 'CYCLES'; p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices(); [setattr(d, 'use', d.type == 'METAL') for d in p.devices]; sc.cycles.device = 'GPU'; sc.cycles.samples = SAMPLES; sc.cycles.max_bounces = 5; sc.cycles.diffuse_bounces = 4; sc.render.bake.target = 'VERTEX_COLORS'; sc.cycles.use_adaptive_sampling = False
