@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stairfall</title>
+<meta name="description" content="First-person downhill bike racing through a clifftop fishing town.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2312474a'/><path d='M4 8h8v6h7v6h9v6H4z' fill='%23e9dcc0'/></svg>">
+<style>
+  :root { --cream: #f1e6cd; --ink: #0d2224; --coral: #e2583a; --teal: #12474a; }
+  * { box-sizing: border-box; margin: 0 } html, body { height: 100%; overflow: hidden; background: #1a1512; color: var(--cream); font: 600 17px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; user-select: none }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+  .cond { font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif }
+  #speed { position: fixed; right: 30px; top: 22px; text-align: right; font-weight: 800; font-size: 60px; line-height: .9; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px #0009; transition: opacity .3s } #speed small { display: block; font-size: 15px; letter-spacing: .14em; opacity: .85; margin-top: 6px }
+  .panel { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 16px; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .25s } .panel.on { opacity: 1 }
+  #start.on, #pause.on { background: radial-gradient(ellipse at center, #0d1a1c8c, #0d1a1c26 75%); pointer-events: auto; cursor: pointer }
+  h1 { font-size: clamp(64px, 11vw, 150px); font-weight: 800; line-height: .9; letter-spacing: .02em; text-shadow: 0 6px 40px #000a } h2 { font-size: clamp(44px, 6vw, 80px); font-weight: 800; line-height: 1; text-shadow: 0 4px 24px #000b }
+  .go { background: var(--coral); color: #fff; padding: 12px 30px; border-radius: 6px; font-size: 22px; font-weight: 700 } .panel p { text-shadow: 0 1px 10px #000c; max-width: 34em }
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; font-size: 16px } kbd { font: inherit; font-weight: 700; display: inline-block; min-width: 30px; padding: 2px 9px; margin-right: 6px; border-radius: 5px; background: var(--cream); color: var(--ink) }
+  #msg { place-content: end center; padding-bottom: 17vh } #toast { position: fixed; left: 50%; top: 26px; transform: translateX(-50%); padding: 8px 18px; border-radius: 6px; background: #0d2224d9; opacity: 0; transition: opacity .25s } #toast.on { opacity: 1 }
+  #bar { width: 260px; height: 5px; background: #ffffff2b; border-radius: 3px; overflow: hidden } #bar i { display: block; height: 100%; width: 0; background: var(--coral) }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="speed" class="cond" style="opacity:0"><span>0</span><small>km/h</small></div>
+<div id="start" class="panel on"><h1 class="cond">STAIRFALL</h1><p id="blurb">Carry enough speed to clear the gap. Keep enough control to turn after it.</p><div id="bar"><i></i></div><div class="go" id="go" hidden>Press W to ride</div>
+  <div class="keys"><span><kbd>W</kbd>pedal</span><span><kbd>A</kbd><kbd>D</kbd>steer</span><span><kbd>S</kbd>brake</span><span><kbd>R</kbd>retry</span><span><kbd>C</kbd>steady camera</span><span><kbd>Esc</kbd>pause</span></div></div>
+<div id="msg" class="panel"><h2 class="cond"></h2><p></p><div class="go"></div></div>
+<div id="pause" class="panel"><h2 class="cond">Paused</h2><div class="go">Press Esc to carry on</div></div>
+<div id="toast"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

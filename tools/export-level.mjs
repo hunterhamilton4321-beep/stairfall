@@ -1,0 +1,5 @@
+// Writes the level geometry for the Blender light bake.
+import { writeFileSync, mkdirSync } from 'node:fs'; import { buildLevel, SUN } from '../src/level.js';
+const t = performance.now(), lv = buildLevel(), out = process.argv[2] || 'out'; mkdirSync(out, { recursive: true }); const meta = { sun: SUN, houses: lv.houses.filter((h) => h.near), parts: [] }, bufs = []; let o = 0;
+for (const [name, p] of Object.entries(lv.parts)) { const e = { name, verts: p.pos.length / 3, tris: p.idx.length / 3, off: o }; for (const a of [Float32Array.from(p.pos), Float32Array.from(p.nor), Float32Array.from(p.col), Uint32Array.from(p.idx)]) { const b = Buffer.from(a.buffer); bufs.push(b); o += b.length; } if (p.pos.some(Number.isNaN)) throw new Error('NaN in ' + name); meta.parts.push(e); }
+writeFileSync(out + '/level.bin', Buffer.concat(bufs)); writeFileSync(out + '/level.json', JSON.stringify(meta)); console.log(Math.round(performance.now() - t), 'ms', meta.parts.map((p) => `${p.name}:${p.verts}`).join(' '), 'houses', lv.houses.length);
