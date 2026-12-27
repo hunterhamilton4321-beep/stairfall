@@ -10,4 +10,4 @@ The surface photos (stone, plaster, wood, grass, leaves) and the sunset sky are 
     npm test                        # riding model
     npm run light                   # rebake light after changing the course (needs Blender)
 
-Status: stage 3, with photo-scanned surfaces and handling tuned by play tests. In Manual the bike turns only when you steer; Assisted brakes before corners and helps follow the road. The full course, a run clock with splits, Assisted and Manual modes, saved best times, a ghost of your best run, and menus.
+Status: stage 3, with photo-scanned surfaces and handling tuned by play tests (driving settings locked to commit 8e22a75). The full course, a run clock with splits, Assisted and Manual modes, saved best times, a ghost of your best run, and menus.

@@ -4,14 +4,13 @@ import { clamp, lerp, wrap } from './track.js';
 export const DT = 1 / 120;
 export const TUNE = {
   gravity: 9.81,
-  pedal: 5.4, pedalTop: 14.5,        // push from a standstill, and the speed where pedalling stops helping (m/s)
-  brake: 15, drag: 0.0062, roll: 0.25,
+  pedal: 11, pedalTop: 27,        // push from a standstill, and the speed where pedalling stops helping (m/s)
+  brake: 15, drag: 0.0036, roll: 0.25,
   grip: 14.5, stairGrip: 0.74,        // sideways grip in m/s2; share left on stairs
   tightest: 2.6,                     // turning radius at walking pace
   steerIn: 5.5, steerOut: 9,         // how fast a key press becomes steering
   curve: 1.7, reach: 0.5, settle: 2.6, // above 1 = gentler taps; how close full lock gets to the grip limit; how firmly the bike straightens when you let go
-  flow: 0.85,                        // Assisted only: share of each bend the bike takes by itself
-  ownReach: 0.6,                     // Manual: the same as reach, when every bit of turning is yours
+  flow: 0.85,                        // share of each bend the bike takes by itself
   body: 0.4,                         // half the handlebar width kept clear of walls
   wallCrash: 4.8,                    // speed into the wall that ends the run (m/s)
   hardLanding: 9.5, sideways: 0.75,  // landing impact (m/s) and angle (rad) that end the run
@@ -42,7 +41,7 @@ export function createRide(course, tune = TUNE) {
 
   r.step = (input) => {
     if (r.crashed) return;
-    const T = tune, dt = DT, guide = input.guide || r.finished ? 1 : 0; r.t += dt; // guide: the bike helps follow the road (Assisted). Without it, it turns only when you steer.
+    const T = tune, dt = DT; r.t += dt;
     let want = clamp(input.steer || 0, -1, 1), brake = clamp(input.brake || 0, 0, 1), pedal = brake > 0.05 ? 0 : clamp(input.pedal || 0, 0, 1);
     if (r.finished) { pedal = 0; brake = 0.75; want = clamp(wrap(track.heading(r.s + 4) - r.yaw) * 2 - r.d * 0.25, -1, 1); }
     r.steer += clamp(want - r.steer, -dt * (want === 0 ? T.steerOut : T.steerIn), dt * (want === 0 ? T.steerOut : T.steerIn));
@@ -62,10 +61,10 @@ export function createRide(course, tune = TUNE) {
       const v0 = v; v = Math.max(0, v + a * dt); v = Math.max(0, v - brk * dt); if (v0 < 0.02 && a < 0) v = 0;
       // Braking and turning share the same grip, so hard braking makes the bike run wide.
       const side = grip * Math.sqrt(Math.max(0.08, 1 - (Math.min(1, (1.2 * brk) / grip)) ** 2));
-      const road = track.curvature(Math.min(track.length - 0.01, r.s + v * 0.08)), ask = (fork && !r.fork ? 0 : T.flow * guide) * road * Math.max(0, Math.cos(rel)) + Math.sign(r.steer) * Math.abs(r.steer) ** T.curve * Math.min(1 / T.tightest, ((guide ? T.reach : T.ownReach) * grip) / Math.max(1, v * v)), max = side / Math.max(1, v * v);
+      const road = track.curvature(Math.min(track.length - 0.01, r.s + v * 0.08)), ask = (fork && !r.fork ? 0 : T.flow) * road * Math.max(0, Math.cos(rel)) + Math.sign(r.steer) * Math.abs(r.steer) ** T.curve * Math.min(1 / T.tightest, (T.reach * grip) / Math.max(1, v * v)), max = side / Math.max(1, v * v);
       const k = clamp(ask, -max, max), over = Math.abs(ask) > max * 1.001 && v > 5 ? Math.min(1, Math.abs(ask) / max - 1) : 0;
       r.yaw += k * v * dt;
-      if (guide && Math.abs(input.steer || 0) < 0.05 && Math.abs(aim) < 0.7) r.yaw -= aim * (1 - Math.exp(-dt * T.settle)) * clamp(v / 6, 0, 1); // the bike settles straight when you let go
+      if (Math.abs(input.steer || 0) < 0.05 && Math.abs(aim) < 0.7) r.yaw -= aim * (1 - Math.exp(-dt * T.settle)) * clamp(v / 6, 0, 1); // the bike settles straight when you let go
       // Tyres pull the direction of travel round to where the bike points.
       let dir = v > 0.05 && v0 > 0.05 ? Math.atan2(-r.vx, -r.vz) : r.yaw;
       const slip = wrap(r.yaw - dir); dir += slip * (1 - Math.exp(-dt * (13 - 6 * r.brake) * (r.stairs ? 0.7 : 1)));

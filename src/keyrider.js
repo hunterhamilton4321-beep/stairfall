@@ -8,6 +8,6 @@ export function keyRider(course, { plan, take = [], delay = 0.2, seed = 1, brake
     if (t === course) { const b = course.branches.find((k) => take.includes(k.name) && s + L > k.from && s < k.from + k.open + 2); q = b ? b.track.at(Math.min(s + L - b.from, b.track.length - 0.5)) : course.at(Math.min(s + L, course.length - 0.5)); } else { const b = r.on, u = s + L; q = u > t.length ? course.at(b.to + u - t.length) : t.at(u); }
     const mid = yaw0 + turn * delay * 0.5, fx = x - Math.sin(mid) * ahead, fz = z - Math.cos(mid) * ahead, e = wrap(Math.atan2(-(q.x - fx), -(q.z - fz)) + off - yaw) * 3.4;
     steer = Math.abs(e) < (steer ? 0.12 : 0.26) ? 0 : Math.sign(e);
-    const want = plan.get(t)(s + ahead + v * 0.12); const jump = t.gaps.some((g) => s + ahead > g.from - 13 && s < g.to); brake = brakes && !jump && v > want + (brake ? -0.3 : 0.5) ? 1 : 0; pedal = brake ? 0 : 1; return { steer, pedal, brake };
+    const want = plan.get(t)(s + ahead + v * 0.12); brake = brakes && v > want + (brake ? -0.3 : 0.5) ? 1 : 0; pedal = brake ? 0 : 1; return { steer, pedal, brake };
   };
 }
