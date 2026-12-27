@@ -34,3 +34,11 @@ Notes: after changing the course run `npm run light`. tests/level.test.mjs caugh
 Notes: frame cost swings between 8 and 16 ms on battery for every build, old and new. Compare builds with tests/ab.mjs, alternating, before blaming a change.
 
 ## Stage 4 - town detail, locals, lighting, full sound
+
+## Handling round 1 (first play feedback: too twitchy, too slow, brakes pointless)
+- [x] key-like test rider (src/keyrider.js, tests/keys.test.mjs)
+- [x] taps move about a quarter as far; bike follows most of a bend and straightens on release
+- [x] top speed 55 -> 84 km/h; never braking always crashes in Manual
+- [x] Manual is the default; going straight at a fork takes the shortcut
+- [x] lanes slightly wider; hillside no longer shows in front of houses
+- [ ] feedback on the new handling

@@ -89,13 +89,14 @@ export function buildLevel(course = buildCourse()) {
   }
   // Rows of houses: pack them along straight stretches where they fit, and wall up what is left.
   const fits = (x, z, W2, D, ry, t) => { const c = Math.cos(ry), n = Math.sin(ry); for (const [u, v] of [[-.5, .02], [0, .02], [.5, .02], [-.5, .5], [.5, .5], [-.5, 1], [0, 1], [.5, 1]]) { const lx = u * W2, lz = -v * D, px = x + lx * c + lz * n, pz = z - lx * n + lz * c, q = near(px, pz); if (q.dist < q.t.width(q.s) + (v < .1 ? .08 : .9)) return false; if (q.t !== t && q.dist < q.t.width(q.s) + 1) return false; if (placed.some((h) => h.near && Math.hypot(h.cx - px, h.cz - pz) < h.r)) return false; } return true; };
+  const feet = []; // stone footings, where the street falls away under a house front
   const row = (q, sd) => {
     const out = [], R = rng(q.row * 97 + 5); let s = q.from, at = q.from; const wall = (a, b) => { if (b - a > .25) out.push({ from: a, to: b, h: 2.3 + R() * .5, cap: true, ...(R() < .5 ? { mat: 'plaster', tint: PAINT[Math.floor(R() * 5)] } : {}) }); };
     while (s < q.to) {
       const order = ['a', 'b', 'c', 'd'].sort(() => R() - .5); let ok = null;
       for (const v of order) { const [hw, D] = SIZE[v], m = s + hw / 2 + .15; if (s + hw + .15 > q.to || Math.abs(track.curvature(m)) > .004 || Math.abs(track.curvature(s)) > .02 || Math.abs(track.curvature(s + hw)) > .02) continue; const p = track.at(m, sd * (Math.max(track.width(s), track.width(m), track.width(s + hw)) + .13)), ry = p.th + sd * Math.PI / 2; if (!fits(p.x, p.z, hw, D, ry, track) || inside(track, m, p.x, p.z, 4)) continue; ok = { v, hw, D, m, p, ry }; break; }
       if (!ok) { s += .5; continue; }
-      wall(at, s + .05); const c = Math.cos(ok.ry), n = Math.sin(ok.ry); houses.push({ v: ok.v, near: true, x: ok.p.x, y: track.surface(ok.m) + .06, z: ok.p.z, ry: ok.ry, tint: PAINT[Math.floor(R() * PAINT.length)] }); placed.push({ near: true, x: ok.p.x, z: ok.p.z, cx: ok.p.x - n * ok.D / 2, cz: ok.p.z - c * ok.D / 2, r: Math.min(ok.hw, ok.D) / 2 + .3 }); s += ok.hw + .3; at = s - .05; if (R() < .55) s += .8 + R() * 1.6;
+      wall(at, s + .05); feet.push({ from: s + .02, to: s + ok.hw + .28, sd, d: Math.max(track.width(s), track.width(ok.m), track.width(s + ok.hw)) + .1, top: track.surface(ok.m) + .1 }); const c = Math.cos(ok.ry), n = Math.sin(ok.ry); houses.push({ v: ok.v, near: true, x: ok.p.x, y: track.surface(ok.m) + .06, z: ok.p.z, ry: ok.ry, tint: PAINT[Math.floor(R() * PAINT.length)] }); placed.push({ near: true, x: ok.p.x, z: ok.p.z, cx: ok.p.x - n * ok.D / 2, cz: ok.p.z - c * ok.D / 2, r: Math.min(ok.hw, ok.D) / 2 + .3 }); s += ok.hw + .3; at = s - .05; if (R() < .55) s += .8 + R() * 1.6;
     }
     wall(at, q.to); return out;
   };
@@ -115,6 +116,7 @@ export function buildLevel(course = buildCourse()) {
       for (const [s, dir] of [[q.from, -1], [q.to, 1]]) { const w = track.width(clamp(s, 0, track.length - .01)), e = 1e-3 * dir, a = sd * w, b = sd * (w + T), y0 = -6, H = q.h, p = [W(s - e, a, y0), W(s - e, b, y0), W(s - e, b, H), W(s - e, a, H)], uv = [[0, y0 / sc], [T / sc, y0 / sc], [T / sc, H / sc], [0, H / sc]]; if (sd * dir < 0) part(mat).quad(p[1], p[0], p[3], p[2], [uv[1], uv[0], uv[3], uv[2]], tint); else part(mat).quad(p[0], p[1], p[2], p[3], uv, tint); }
     }
   }
+  for (const f of feet) sweep('rubble', f.from, f.to, (s) => { const h = Math.max(.02, f.top - track.height(s)); const w = track.width(s), x = f.d - w > .125 ? w - .04 : f.d - .015; return [[x, -.45], [x, .07], [f.d, .075], ...[.33, .66, 1].map((k) => [f.d, .08 + k * Math.max(.01, h - .08)])].map(([d, y]) => [f.sd * d, y]); }, { scale: 3, flip: f.sd < 0, col: (s, d, y) => { const m = 1 - .35 * (1 - smooth(-.02, .5, y)); return [m, m, m * .97]; } });
   for (const g of track.gaps) { // the two faces of the gap, a timber lip, and the sunken alley below
     const deep = 4.3, floor = track.height(g.from) - deep, W = W0;
     for (const [s, dir] of [[g.from, 1], [g.to, -1]]) {
@@ -143,7 +145,8 @@ export function buildLevel(course = buildCourse()) {
     const cove = clamp((-x - 95) / 130, 0, 1); return lerp(h, Math.min(h, 3 + vnoise(x * .05, z * .05) * 3 + Math.max(0, z + 110) * .26), cove);
   };
   const ground = (x, z) => {
-    let h = base(x, z), low = 1e9; const p = near(x, z), t = p.t, w = t.width(p.s), H = t.height(p.s), list = laneWalls.get(t)?.[p.d > 0 ? 'left' : 'right'], wall = list?.find((q) => p.s >= q.from - .3 && p.s <= q.to + .3), tall = wall ? wall.h : 2;
+    let h = base(x, z), low = 1e9; for (const o of houses) if (o.near) { const dx = x - o.x, dz = z - o.z, c = Math.cos(o.ry), n = Math.sin(o.ry), v = dx * n + dz * c; if (v < .6 && v > 1 - SIZE[o.v][1] && Math.abs(dx * c - dz * n) < SIZE[o.v][0] / 2 + .25) low = Math.min(low, o.y - 1.9); } // buried under a house, so it cannot show in front of it
+    const p = near(x, z), t = p.t, w = t.width(p.s), H = t.height(p.s), list = laneWalls.get(t)?.[p.d > 0 ? 'left' : 'right'], wall = list?.find((q) => p.s >= q.from - .3 && p.s <= q.to + .3), tall = wall ? wall.h : 2;
     h = lerp(H + clamp(h - H, -1.1, tall > 1.45 ? Math.min(tall - .35, 2) : -1.1), h, smooth(1, 15, p.dist - w));
     for (const o of lanes) { const q = o === t ? p : p.dist < 14 ? (() => { let b = 1e9, k = null; for (const v of pts) if (v[3] === o) { const e = (v[0] - x) ** 2 + (v[1] - z) ** 2; if (e < b) { b = e; k = v; } } if (b > 400) return null; const r = o.project(x, z, k[2], 2.5), c = o.at(r.s); r.dist = Math.hypot(c.x - x, c.z - z); return r; })() : null; if (!q) continue;
       if (q.dist < o.width(q.s) + .55) low = Math.min(low, o.height(q.s) - 1.2); const g = o.gaps.find((k) => q.s > k.from - .8 && q.s < k.to + .8); if (g && q.d > g.reach[0] - .7 && q.d < g.reach[1]) low = Math.min(low, o.height(g.from) - 5.2 - .05 * q.d); }

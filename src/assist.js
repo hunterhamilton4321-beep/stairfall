@@ -1,6 +1,6 @@
 // Assisted mode: eases the brakes on before corners. It never steers and never pedals, so you can still miss a corner or a gap.
 import { speedPlan } from './bot.js';
-export const ASSIST = { skill: 0.7, brake: 5.0, ahead: 0.16, soft: 0.9, spare: 0.7 };
+export const ASSIST = { skill: 0.82, brake: 11.2, ahead: 0.16, soft: 0.9, spare: 1 };
 export function createAssist(course) {
   const main = speedPlan(course, { ...ASSIST, top: 90 }), by = new Map([[course, main]]);
   for (const b of course.branches) by.set(b.track, speedPlan(b.track, { ...ASSIST, top: 90, end: main(b.to) }));

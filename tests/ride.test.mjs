@@ -19,10 +19,10 @@ test('too slow falls short', () => { for (const v of [15, 20, 25]) assert.equal(
 test('the sweet spot clears the gap and makes the corner', () => { for (const v of [36, 38, 40, 42]) assert.equal(at(v).crash, '-'); });
 test('too fast clears the gap but not the corner', () => { for (const v of [54, 60]) { assert.equal(at(v).crash, 'wall'); assert.ok(at(v).at > gap.to + 5); } });
 test('flat out without braking ends in a wall', () => { const r = createRide(track); while (r.t < 40 && !r.crashed) r.step({ ...botInput(track, r, { speed: () => 99 }) }); assert.equal(r.crashed, 'wall'); });
-test('hands off crashes in the S-bend', () => { const r = createRide(track); while (r.t < 30 && !r.crashed) r.step({ pedal: 1 }); assert.equal(r.crashed, 'wall'); assert.ok(r.s < 50); });
-test('0 to 40 km/h in 2 to 3.5 s', () => { const r = createRide(track); while (r.speed * K < 40 && r.t < 9) r.step(botInput(track, r, { speed: () => 99 })); assert.ok(r.t > 1.8 && r.t < 3.6, `took ${r.t}`); });
+test('hands off never gets far', () => { const r = createRide(track); while (r.t < 30 && !r.crashed) r.step({ pedal: 1 }); assert.equal(r.crashed, 'wall'); assert.ok(r.s < 160); });
+test('0 to 40 km/h in 0.8 to 2 s', () => { const r = createRide(track); while (r.speed * K < 40 && r.t < 9) r.step(botInput(track, r, { speed: () => 99 })); assert.ok(r.t > .8 && r.t < 2, `took ${r.t}`); });
 test('brakes work and never push backwards', () => { const r = createRide(track); while (r.speed * K < 35) r.step(botInput(track, r, { speed: () => 99 })); const s = r.s; let g = 0; while (r.speed > 0.01 && g++ < 900) r.step({ ...botInput(track, r, { speed: () => 0 }), brake: 1, pedal: 0 }); assert.ok(r.s - s > 3 && r.s - s < 14, `${r.s - s} m`); });
-test('hard braking runs wider than coasting', () => { const wide = (b) => { const r = createRide(track); r.speed = 10; r.vz = -10; r.vx = 0; const y = r.yaw; for (let i = 0; i < 40; i++) r.step({ steer: 1, brake: b }); return r.yaw - y; }; assert.ok(wide(1) < wide(0) * 0.85, `${wide(1)} ${wide(0)}`); });
+test('hard braking runs wider than coasting', () => { const wide = (b) => { const r = createRide(track); r.speed = 10; r.vz = -10; r.vx = 0; for (let i = 0; i < 40; i++) r.step({ steer: 1, brake: b }); return r.lat; }; assert.ok(wide(1) < wide(0) * 0.85, `${wide(1)} ${wide(0)}`); });
 test('same inputs, same ride', () => { const a = ride(40), b = ride(40); assert.equal(a.r.x, b.r.x); assert.equal(a.r.t, b.r.t); });
 
 // --- the whole course ---
