@@ -49,3 +49,6 @@ Notes: frame cost swings between 8 and 16 ms on battery for every build, old and
 - [x] Temporal upsampling (draw at .67 size, no MSAA), town shadows redrawn only every 5 m, small sharp bike shadow, mini houses for the distant town
 - [x] Review: tests 41/41; keys 11, modes 18, crash 4; no console errors. Alternating with the previous build, one frame takes 11.3 -> 7.5 ms (top), 9.9 -> 7.0 (middle), 8.6 -> 6.0 (lower town)
 - [ ] Not tested: Safari, Firefox
+
+## Reversed to the version before the photo-real pass (8e22a75), keeping only fingerprinted file addresses
+- [ ] Waiting for the player's verdict. The photo-real version is in git history (last commit with it: the parent of this one).

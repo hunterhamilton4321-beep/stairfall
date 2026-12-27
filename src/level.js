@@ -108,7 +108,7 @@ export function buildLevel(course = buildCourse()) {
     const sd = name === 'left' ? 1 : -1;
     for (const q of list) {
       const T = 0.42, W = W0, mat = q.mat || 'rubble', sc = mat === 'plaster' ? 4 : 3, tint = q.tint || [1, 1, 1], face = [0, .06, .22, .6, 1.2, 2, 2.9].filter((v) => v < q.h - .1);
-      const shade = (y, k) => { const m = 1 - 0.26 * (1 - smooth(-0.02, 0.4, y)); return [tint[0] * m * k, tint[1] * m * k * (1 + .03 * (1 - m)), tint[2] * m * k * (.92 + .08 * m)]; };
+      const shade = (y, k) => { const m = 1 - 0.42 * (1 - smooth(-0.02, 0.5, y)); return [tint[0] * m * k, tint[1] * m * k * (1 + .03 * (1 - m)), tint[2] * m * k * (.92 + .08 * m)]; };
       const prof = (s) => { const w = track.width(s); return [[sd * w, -0.45], ...face.map((y) => [sd * w, y]), [sd * w, q.h]]; };
       sweep(mat, q.from, q.to, prof, { scale: sc, flip: sd < 0, col: (s, d, y) => shade(y, .92 + .16 * vnoise(s * .4 + sd * 7, y * .5)) });
       sweep(mat, q.from, q.to, (s) => { const w = track.width(s) + T; return [[sd * w, q.h], [sd * w, 0], [sd * w, -2.2], [sd * w, -6]]; }, { scale: sc, step: .5, flip: sd < 0, col: () => tint });

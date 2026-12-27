@@ -1,11 +1,12 @@
 """Bakes soft sky light and bounced sunlight onto every vertex of the course. Reads out/level.*, writes public/assets/light.bin (RGB light, A sun visibility)."""
 import bpy, sys, os, json, math, time, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../..'); T0 = time.time(); SAMPLES = 160; SUNI = 11.0; RANGE = 8.0
-SUNC = np.array((1.0, .74, .50)); ALB = dict(paving=(.33, .29, .23), limestone=(.47, .37, .26), cobble=(.21, .175, .12), wood=(.29, .25, .20), rubble=(.27, .215, .147), plaster=(.65, .60, .53), terrain=(.26, .20, .115), clay=(.36, .165, .09))
+SUNC = np.array((1.0, .66, .38)); ALB = dict(paving=(.36, .29, .20), limestone=(.46, .39, .28), cobble=(.18, .15, .10), wood=(.35, .23, .13), rubble=(.23, .18, .115), plaster=(.60, .54, .46), terrain=(.27, .21, .08), clay=(.35, .16, .08))
 bpy.ops.wm.read_factory_settings(use_empty=True); meta = json.load(open(ROOT + '/out/level.json')); raw = open(ROOT + '/out/level.bin', 'rb').read(); g2b = lambda a: np.stack([a[:, 0], -a[:, 2], a[:, 1]], 1); sun = np.array(meta['sun'])
-SKY = np.load(ROOT + '/out/sky.npy')  # the photo sky from tools/blender/sky.py, upper half
-def sky(d):
-    h, w = SKY.shape[:2]; u = ((np.arctan2(d[..., 0], -d[..., 2]) / (2 * math.pi) + .5) * w).astype(int) % w; v = np.clip(np.arcsin(np.clip(d[..., 1], 0, 1)) * 2 / math.pi * h, 0, h - 1).astype(int); return np.where(d[..., 1:2] < 0, np.array((.20, .22, .27)), SKY[v, u])
+def sky(d):  # must match sky() in src/sky.js
+    y = np.maximum(d[..., 1], 0); s = np.clip(d @ sun, 0, 1); q = (d @ sun * .5 + .5) ** 2
+    hz = np.array((.50, .45, .60)) * (1 - q)[..., None] + np.array((1.25, .66, .34)) * q[..., None]; k = (1 - np.exp(-y * 4.2))[..., None]
+    c = hz * (1 - k) + np.array((.17, .29, .52)) * k + np.array((1.0, .5, .2)) * (s ** 8)[..., None] * .7; return np.where(d[..., 1:2] < 0, np.array((.20, .22, .27)), c)
 W, H = 512, 256; v, u = np.mgrid[0:H, 0:W]; ph = (.5 - (u + .5) / W) * 2 * math.pi; th = ((v + .5) / H - .5) * math.pi; db = np.stack([np.cos(th) * np.cos(ph), np.cos(th) * np.sin(ph), np.sin(th)], -1); dg = np.stack([db[..., 0], db[..., 2], -db[..., 1]], -1)
 img = bpy.data.images.new('sky', W, H, float_buffer=True); img.colorspace_settings.name = 'Non-Color'; img.pixels.foreach_set(np.concatenate([sky(dg), np.ones((H, W, 1))], -1).astype(np.float32).ravel()); img.update()
 sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); en = nt.nodes.new('ShaderNodeTexEnvironment'); en.image = img; nt.links.new(en.outputs[0], bg.inputs[0])
@@ -26,7 +27,7 @@ bpy.ops.import_scene.gltf(filepath=ROOT + '/out/houses.glb'); src = {o.name: o f
 for h in meta['houses']:
     o = src[h['v'] + '_far'].copy(); sc.collection.objects.link(o); o.rotation_mode = 'XYZ'; o.location = (h['x'], -h['z'], h['y']); o.rotation_euler = (0, 0, h['ry']); o.hide_render = False
 for o in list(bpy.data.objects):
-    if o.name in src or (o.type == 'MESH' and o.name.endswith(('_near', '_mini'))): bpy.data.objects.remove(o)
+    if o.name in src or (o.type == 'MESH' and o.name.endswith('_near')): bpy.data.objects.remove(o)
 for m in bpy.data.materials:
     if False or m.name.split('.')[0] in alb and '.' in m.name:
         m.use_nodes = True; b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)

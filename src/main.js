@@ -57,7 +57,7 @@ const step = (inp) => {
 const dir = new THREE.Vector3(); let shown = -1;
 const titleView = () => { const a = track.at(397, 1), b = track.at(430, 0), k = Math.sin(time * .16); cam.position.set(a.x + k * .45, a.y + 3 + k * .15, a.z); cam.lookAt(b.x, b.y + 1, b.z); cam.fov = 55; cam.updateProjectionMatrix(); };
 const draw = (dt) => {
-  time += dt; shared.uTime.value = time; if (world.cloth) world.cloth.value = time; if (!wreck) bike.pose(ride); if (mode === 'ready' || mode === 'loading') titleView(); else view.apply(ride, bike.grip); ghost.pose(ride.finished ? 1e9 : ride.t, cam.position, prefs.ghost && mode !== 'ready' && mode !== 'loading' && !ride.finished); cam.updateMatrixWorld(); cam.getWorldDirection(dir); dir.y = 0; dir.normalize(); world.shade.follow(cam.position, dir); world.detail(cam.position);
+  time += dt; shared.uTime.value = time; if (world.cloth) world.cloth.value = time; if (!wreck) bike.pose(ride); if (mode === 'ready' || mode === 'loading') titleView(); else view.apply(ride, bike.grip); ghost.pose(ride.finished ? 1e9 : ride.t, cam.position, prefs.ghost && mode !== 'ready' && mode !== 'loading' && !ride.finished); cam.updateMatrixWorld(); cam.getWorldDirection(dir); dir.y = 0; dir.normalize(); world.follow(cam.position, dir); world.detail(cam.position);
   gradeDark += ((ride.crashed ? .55 : mode === 'pause' ? .4 : 0) - gradeDark) * (1 - Math.exp(-dt * 3)); flash *= Math.exp(-dt * 9); expo += ((mode === 'ready' ? world.exposure(track, 402) : world.exposure(ride.track, ride.s)) - expo) * (1 - Math.exp(-dt * 2.2)); post.uniforms.expo.value = expo; post.render(scene, cam, { dt, time, dark: gradeDark, flash }); const k = ride.crashed ? 0 : Math.round(ride.speed * 3.6); if (k !== shown) $('#speed span').textContent = shown = k; if (!ride.finished) $('#clock span').textContent = clock(ride.t);
 };
 const adapt = createAdapt((v) => { scale = v; size(); });
@@ -68,7 +68,7 @@ G.sim = (sec, fn) => { for (let i = 0, n = Math.round(sec / DT); i < n; i++) ste
 (async () => {
   try {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is not available');
-    const tex = await loadTextures(renderer.capabilities.getMaxAnisotropy(), (k) => { $('#bar i').style.width = k * 80 + '%'; }); createSky(scene, renderer); world = await buildWorld(renderer, scene, tex, track); [bike, ghost] = await Promise.all([createBike(scene, tex), createGhost(scene)]); G.world = world; G.bike = bike; world.shade.bike = post.bike = bike.root; $('#bar i').style.width = '92%';
+    const tex = await loadTextures(renderer.capabilities.getMaxAnisotropy(), (k) => { $('#bar i').style.width = k * 80 + '%'; }); createSky(scene, renderer); world = await buildWorld(scene, tex, track); [bike, ghost] = await Promise.all([createBike(scene, tex), createGhost(scene)]); G.world = world; G.bike = bike; $('#bar i').style.width = '92%';
     size(); reset(); mode = 'loading'; hud(false); choose(prefs.mode); labels(); await renderer.compileAsync(scene, cam); draw(1 / 60); draw(1 / 60); mode = 'ready'; $('#bar').hidden = true; $('#menu').hidden = false; document.body.classList.add('ready'); { const u = new URL(location.href); if (u.searchParams.has('fresh')) { u.searchParams.delete('fresh'); history.replaceState(null, '', u); } }
   } catch (e) {
     // Straight after an update a browser can still hold part of the old version: fetch the page afresh once before giving up.

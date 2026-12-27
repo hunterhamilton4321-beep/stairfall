@@ -69,17 +69,6 @@ class Mesh:
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         if world is not None: o.matrix_world = world
         return o
-def outwards(make):
-    """Tubes and turned shapes must face out whichever way they were drawn, or the game shows their insides."""
-    def go(s, *a, **k):
-        f0 = len(s.f); r = make(s, *a, **k); F = s.f[f0:]; ids = sorted({i for f in F for i in f}); c = np.mean([s.v[i] for i in ids], 0); t = 0
-        for f in F:
-            P = np.array([s.v[i] for i in f]); n = sum(np.cross(P[j] - P[0], P[j + 1] - P[0]) for j in range(1, len(f) - 1)); t += n @ (P.mean(0) - c)
-        if t < 0:
-            s.f[f0:] = [f[::-1] for f in F]; s.uv[f0:] = [u[::-1] if u is not None else None for u in s.uv[f0:]]
-        return r
-    return go
-Mesh.tube, Mesh.lathe = outwards(Mesh.tube), outwards(Mesh.lathe)
 def ao(objs, samples=48, dist=1.2, strength=.85, floor=.12):
     """Bakes soft contact shadow into the vertex colours."""
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.device = 'CPU'; w = sc.world or bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = dist; sc.render.bake.target = 'VERTEX_COLORS'
