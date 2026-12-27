@@ -22,7 +22,7 @@ export function createView(cam) {
       if (s.crash) { const c = s.crash; cam.position.copy(c.p); cam.quaternion.copy(c.q); cam.position.x += n(47, 1) * .04 * c.hit; cam.position.y += n(53, 2) * .04 * c.hit; cam.fov = lerp(cam.fov, 78, .08); cam.updateProjectionMatrix(); return; }
       const a = s.steady ? .12 : 1, sh = s.shake * a; fwd.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
       off.set(-Math.sin(r.lean) * 1.05, 1.61 - s.kick * .17 * (s.steady ? .4 : 1), .05).applyAxisAngle(THREE.Object3D.DEFAULT_UP, r.yaw); cam.position.set(r.x + off.x, s.y + off.y + n(61, 0) * .011 * sh, r.z + off.z).addScaledVector(fwd, Math.sin(s.pitch) * -.5);
-      e.set(-.335 + s.pitch - s.kick * .13 * (s.steady ? .4 : 1) + n(57, 1.3) * .011 * sh, s.yaw + s.look + n(43, 4.2) * .007 * sh, s.roll + n(49, 2.7) * .012 * sh); const gx = grip.x - cam.position.x, gz = grip.z - cam.position.z, down = Math.atan2(grip.y - cam.position.y, Math.max(.05, gx * fwd.x + gz * fwd.z)), limit = Math.atan(Math.tan(s.fov * Math.PI / 360) * (s.steady ? .85 : .89));
+      e.set(-.335 + s.pitch - s.kick * .13 * (s.steady ? .4 : 1) + n(57, 1.3) * .011 * sh, s.yaw + s.look + n(43, 4.2) * .007 * sh, s.roll + n(49, 2.7) * .012 * sh); const gx = grip.x - cam.position.x, gz = grip.z - cam.position.z, down = Math.atan2(grip.y - cam.position.y, Math.max(.05, gx * fwd.x + gz * fwd.z)), limit = Math.atan(Math.tan(s.fov * Math.PI / 360) * (s.steady ? .77 : .80));
       if (e.x - down > limit) e.x = down + limit; // the hands never leave the picture
       cam.quaternion.setFromEuler(e); cam.fov = s.fov; cam.updateProjectionMatrix();
     },
