@@ -12,6 +12,7 @@ export function createAudio() {
       if (v > 1 && !r.pedal && t > tick) { burst('highpass', 3800, 1, .028, .014); tick = t + Math.max(.022, .34 / v); }
       if (r.ground && r.stairs && v > 0) { const q = r.track.stairAt(r.s), n = q ? q.tread : 1, a = r.s - (q ? q.from : 0), s = Math.floor((a + .62) / n) + Math.floor((a - .1) / n); if (s !== last) { thump(105, 46, .10 + k * .30, .09); burst('bandpass', 700, .8, .05 + k * .12, .05, 260); last = s; } } },
     land(hit) { const k = clamp(hit / 7, .1, 1); thump(120, 34, .5 + k * .45, .24); burst('lowpass', 900, .7, .5 * k, .2, 140); burst('bandpass', 2600, 3, .10 * k, .12, 1700); },
+    chime(n) { if (!c) return; for (let i = 0; i < n; i++) for (const [m, a] of [[1, .10], [2.76, .035], [5.4, .012]]) { const t = c.currentTime + i * .11, o = c.createOscillator(), g = c.createGain(); o.frequency.value = [880, 1108.7, 1318.5][i] * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .9 / m); o.connect(g).connect(out); o.start(t); o.stop(t + 1); } },
     scrape() { burst('bandpass', 1900, 1.5, .18, .14, 900); }, crash() { thump(95, 28, 1, .4); burst('lowpass', 2400, .6, .9, .4, 160); for (const [d, f] of [[.09, 2100], [.24, 1500], [.41, 2700]]) setTimeout(() => burst('bandpass', f, 9, .3, .2), d * 1000); },
   };
 }

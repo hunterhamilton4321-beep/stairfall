@@ -22,7 +22,7 @@ export function createRide(course, tune = TUNE) {
     track = course;
     const p = track.at(track.spawn);
     Object.assign(r, { x: p.x, y: p.y, z: p.z, yaw: p.th, vx: 0, vy: 0, vz: 0, speed: 0, s: track.spawn, d: 0, steer: 0, lean: 0, pitch: Math.atan(track.slope(track.spawn)),
-      ground: true, air: 0, lastAir: 0, skid: 0, brake: 0, pedal: 0, t: 0, crashed: null, finished: false, track, progress: track.spawn, shortcuts: [], stairs: false, lat: 0, events: [] });
+      ground: true, air: 0, lastAir: 0, skid: 0, brake: 0, pedal: 0, t: 0, crashed: null, finished: false, track, progress: track.spawn, shortcuts: [], time: null, stairs: false, lat: 0, events: [] });
   };
   const crash = (why, hit) => { r.crashed = why; r.events.push({ type: 'crash', why, hit }); };
 
@@ -113,7 +113,7 @@ export function createRide(course, tune = TUNE) {
         r.yaw += clamp(wrap(p.th - r.yaw), -0.06, 0.06); if (into > 0.35) r.events.push({ type: 'scrape', hit: into, side: sg });
       }
     }
-    if (!r.finished && track === course && r.s >= track.finish) { r.finished = true; r.events.push({ type: 'finish', t: r.t }); }
+    if (!r.finished && track === course && r.s >= track.finish) { r.finished = true; r.time = r.t - clamp((r.s - track.finish) / Math.max(1, v), 0, DT); r.events.push({ type: 'finish', t: r.time }); }
   };
   r.reset(); return r;
 }

@@ -22,5 +22,15 @@ First-person downhill bike racing. Three.js + Vite, published with GitHub Pages.
 - [ ] feedback (stages 1 and 2)
 
 Notes: after changing the course run `npm run light`. tests/level.test.mjs caught walls being dropped when their length was not a multiple of 0.25 m.
-## Stage 3 - timer, Assisted/Manual, best times, ghost, menus
+## Stage 3 - timer, modes, ghost, menus
+- [x] clock starts on the first push of the pedal; splits at 121, 238, 398.5 m
+- [x] Assisted (brakes only, never steers) and Manual, separate records and ghosts
+- [x] records tied to a hash of course + handling, so retuning starts them fresh
+- [x] ghost from a 20 Hz tape, rider modelled in tools/blender/rider.py
+- [x] title, pause and results screens; keyboard and mouse
+- [x] published
+- [ ] feedback (stages 1 to 3)
+
+Notes: frame cost swings between 8 and 16 ms on battery for every build, old and new. Compare builds with tests/ab.mjs, alternating, before blaming a change.
+
 ## Stage 4 - town detail, locals, lighting, full sound
