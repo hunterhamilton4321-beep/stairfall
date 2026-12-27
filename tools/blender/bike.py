@@ -88,13 +88,13 @@ def hand(s):
     if s < 0: P = P * (-1, 1, 1); quads = quads[:, ::-1]
     m = Mesh(); m.add(P, [tuple(map(int, q[::-1])) for q in quads], 'fabric', C); return m
 def sleeve(s):
-    """Jersey sleeve from the wrist back to the elbow, along -Y."""
-    m = Mesh(); N, Kk = 90, 36; V, C = [], []; navy, cream = np.array((.022, .040, .085)), np.array((.74, .66, .50))
-    for i in range(N):
-        t = i / (N - 1); y = -.012 - t * .33; r0 = .0345 + .019 * t ** .8; cuff = t < .07; c = cream if (.16 < t < .21 or .25 < t < .30 or .34 < t < .39) else navy * (.8 if cuff else 1)
+    """Jersey sleeve from the wrist back past the elbow and out of view, along -Y."""
+    m = Mesh(); N, Kk, EX = 90, 36, 9; V, C = [], []; navy, cream = np.array((.026, .040, .072)), np.array((.74, .66, .50))
+    for i in range(N + EX):
+        t = i / (N - 1) if i < N else 1 + (i - N + 1) * .14; y = -.004 - t * .338; r0 = .0375 + .016 * t ** .8; cuff = t < .07; c = cream if (.16 < t < .21 or .25 < t < .30 or .34 < t < .39) else navy * (.8 if cuff else 1)
         for k in range(Kk):
             a = 2 * math.pi * k / Kk; w = 0 if cuff else .0022 * math.sin(t * 46 + 1.6 * math.sin(a + s) + a) * math.exp(-t * 1.5) + .0016 * math.sin(t * 27 + 2.2 * math.sin(a * 2 + 1)); r = r0 + w + (.0008 * math.sin(k * math.pi) if cuff else 0) - (.0035 if i == 0 else 0) + (.0015 if .05 < t < .07 else 0); V.append((math.cos(a) * r, y, math.sin(a) * r * .92)); C.append(c)
-    F = [(i * Kk + k, (i + 1) * Kk + k, (i + 1) * Kk + (k + 1) % Kk, i * Kk + (k + 1) % Kk) for i in range(N - 1) for k in range(Kk)]; F.append(tuple(range(Kk))); m.add(V, F, 'fabric', C); return m
+    F = [(i * Kk + k, (i + 1) * Kk + k, (i + 1) * Kk + (k + 1) % Kk, i * Kk + (k + 1) % Kk) for i in range(N + EX - 1) for k in range(Kk)]; F.append(tuple(range(Kk))); m.add(V, F, 'fabric', C); return m
 
 root = empty('bike', Matrix.Identity(4)); steer = empty('steer', STEER, root); lower = empty('lower', STEER, steer)
 mf = Mesh(); frame(mf); of = mf.build('frame'); adopt(of, root); mc = Mesh(); cockpit(mc); oc = mc.build('cockpit', world=STEER); adopt(oc, steer); ml = Mesh(); lowers(ml); ol = ml.build('forkLower', world=STEER); adopt(ol, lower)
@@ -104,6 +104,9 @@ for s, nm in ((1, 'R'), (-1, 'L')):
     p = barpt(s * GRIP); dx = barpt(s * .37) - barpt(s * .28); dx = dx / np.linalg.norm(dx) * s; y = np.array((0, 1., -.18)); y -= dx * (dx @ y); y /= np.linalg.norm(y); z = np.cross(dx, y); W = Matrix([[dx[i], y[i], z[i], p[i]] for i in range(3)] + [[0, 0, 0, 1]])
     h = hand(s).build('hand' + nm, 60, Matrix.Identity(4)); h.matrix_world = W; mod = h.modifiers.new('d', 'DECIMATE'); mod.ratio = .30; bpy.context.view_layer.objects.active = h; h.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); h.select_set(False); adopt(h, steer); hands.append(h)
     e = empty('wrist' + nm, W @ Matrix.Translation((0, -.098, .044)), steer); a = sleeve(s).build('arm' + nm); a.matrix_world = Matrix.Translation(W @ Vector((0, -.098, .044))); print(nm, 'hand tris', sum(len(q.vertices) - 2 for q in h.data.polygons))
+import bmesh
+for o in [o for o in bpy.data.objects if o.type == 'MESH']:  # every closed part faces outwards, or the game would show its inside
+    bm = bmesh.new(); bm.from_mesh(o.data); before = [f.normal.copy() for f in bm.faces]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update(); n = sum(1 for f, b in zip(bm.faces, before) if f.normal.dot(b) < 0); print('FACING', o.name, 'turned', n, 'of', len(bm.faces)); bm.to_mesh(o.data); bm.free()
 bpy.context.view_layer.update(); ao(hands + [oc, of, ol], 40, .12, .8); out = os.path.join(HERE, '../../out/bike.glb'); export(out); print('BIKE', os.path.getsize(out) // 1024, 'KB')
 if '--shot' in sys.argv:
     d = sys.argv[sys.argv.index('--shot') + 1]

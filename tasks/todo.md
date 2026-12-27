@@ -42,3 +42,10 @@ Notes: frame cost swings between 8 and 16 ms on battery for every build, old and
 - [x] Manual is the default; going straight at a fork takes the shortcut
 - [x] lanes slightly wider; hillside no longer shows in front of houses
 - [ ] feedback on the new handling
+
+## Photo-real pass and less lag (done, awaiting feedback)
+- [x] Photo-scanned stone, plaster, wood, grass and leaves; photographed sunset sky, also used for haze, reflections and the light bake
+- [x] Natural film response, contact shading, softer motion blur, fuller creepers, sleeves run out of view
+- [x] Temporal upsampling (draw at .67 size, no MSAA), town shadows redrawn only every 5 m, small sharp bike shadow, mini houses for the distant town
+- [x] Review: tests 41/41; keys 11, modes 18, crash 4; no console errors. Alternating with the previous build, one frame takes 11.3 -> 7.5 ms (top), 9.9 -> 7.0 (middle), 8.6 -> 6.0 (lower town)
+- [ ] Not tested: Safari, Firefox

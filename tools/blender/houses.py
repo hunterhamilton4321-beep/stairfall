@@ -1,10 +1,19 @@
-"""Fishing-town houses: near versions with full detail and light far versions. Run: Blender -b --factory-startup -P tools/blender/houses.py"""
+"""Fishing-town houses: near versions with full detail, lighter far versions, and mini ones for the distant town (three materials, no small parts). Run: Blender -b --factory-startup -P tools/blender/houses.py"""
 import sys, os, math, random, numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from kit import *
 STONE, IRON, GLASS, RAFT = (1, 1, 1), (.03, .03, .035), (.03, .04, .05), (.17, .10, .055)
 SHUT = dict(sea=(.03, .20, .20), green=(.05, .16, .07), blue=(.05, .13, .29), brick=(.34, .07, .035), cream=(.55, .47, .33))
+MINI = False
+class Few(Mesh):
+    """A mesh that turns every small-part material into plain paint of the same average colour."""
+    AVG = dict(limestone=(.47, .37, .26), wood=(.29, .25, .20), glass=(2.6, 2.6, 2.6))
+    def add(s, V, F, mat, col=(1, 1, 1), uv=None):
+        if mat == 'foliage': return
+        if mat in s.AVG: k = s.AVG[mat]; col = [tuple(a * b for a, b in zip(c, k)) for c in col] if isinstance(col, list) else tuple(a * b for a, b in zip(col, k)); mat = 'paint'
+        return super().add(V, F, mat, col, uv)
 def wall(m, o, u, w, z0, z1, holes, depth=.2, step=.9):
     """A plastered wall from z0 to z1 with openings cut out and their reveals built."""
+    if MINI: step = 99
     o, u = np.array(o, float), np.array(u, float); nrm = np.array((u[1], -u[0], 0)); cut = lambda a, b, ks: sorted({round(q, 4) for c in [sorted({a, b, *ks})] for p, r in zip(c, c[1:]) for q in np.linspace(p, r, max(1, math.ceil((r - p) / step)) + 1)})
     us, zs = cut(0, w, [q for h in holes for q in (h[0], h[0] + h[2])]), cut(z0, z1, [q for h in holes for q in (h[1], h[1] + h[3])] + [.15, .6, z1 - .25]); P = lambda a, z, d=0: o + u * a - nrm * d + np.array((0, 0, z)); uv = lambda a, z: ((a + o[0] + o[1] * 1.7) / 4, z / 4)
     V = [P(a, z) for z in zs for a in us]; C = [(lambda k: (k, k * .98, k * .94))(1 - .28 * max(0, 1 - max(0, z) / .9)) for z in zs for a in us]; n = len(us); F, UV = [], []
@@ -19,11 +28,11 @@ def wall(m, o, u, w, z0, z1, holes, depth=.2, step=.9):
     return P
 def bx(m, P, u, a, z, d, size, mat, col, bevel=.006, ry=0):
     """Box placed on a wall: size is (along, out, up), d is metres in front of the wall."""
-    m.box(P(a, z, -d), size, mat, col, Matrix.Rotation(math.atan2(u[1], u[0]) + ry, 4, 'Z'), bevel)
+    m.box(P(a, z, -d), size, mat, col, Matrix.Rotation(math.atan2(u[1], u[0]) + ry, 4, 'Z'), 0 if MINI else bevel)
 def window(m, P, u, h, shut, near, rnd):
     a, z, w, t = h[:4]; c = a + w / 2; m.quad(P(a, z, .17), P(a + w, z, .17), P(a + w, z + t, .17), P(a, z + t, .17), 'glass', GLASS); fr = (.55, .5, .4)
-    for x in (a + .03, c, a + w - .03): bx(m, P, u, x, z + t / 2, -.145, (.055, .05, t), 'paint', fr, .008)
-    for y in (z + .03, z + t * .62, z + t - .03): bx(m, P, u, c, y, -.145, (w, .045, .05), 'paint', fr, .008)
+    for x in () if MINI else (a + .03, c, a + w - .03): bx(m, P, u, x, z + t / 2, -.145, (.055, .05, t), 'paint', fr, .008)
+    for y in () if MINI else (z + .03, z + t * .62, z + t - .03): bx(m, P, u, c, y, -.145, (w, .045, .05), 'paint', fr, .008)
     bx(m, P, u, c, z - .045, .05, (w + .24, .26, .09), 'limestone', STONE, .015)
     if near: bx(m, P, u, c, z + t + .08, .012, (w + .3, .06, .16), 'limestone', STONE, .012); [bx(m, P, u, x, z + t / 2, .008, (.13, .045, t), 'limestone', STONE, .01) for x in (a - .065, a + w + .065)]
     state = rnd.random(); sw = w / 2; closed = state < .18
@@ -51,7 +60,7 @@ def roof(m, W, D, z, near, rnd, hip, over=.45, pitch=.36):
         if hip: b = [(s * hw, cy - s * hd, z), (s * hw, cy + s * hd, z), (s * (hw - hd), cy, z + ridge)]; m.add(b, [(0, 1, 2)], 'clay', (.55, .5, .48)); m.add([(p[0], p[1], p[2] - .06) for p in b], [(2, 1, 0)], 'wood', (.4, .33, .28))
     if not hip:
         for s in (-1, 1): b = [(s * W / 2, 0, z - .05), (s * W / 2, D, z - .05), (s * W / 2, cy, z + (D / 2 + over) * pitch - .05)]; m.add(b if s > 0 else b[::-1], [(0, 1, 2)], 'plaster', STONE, [[(p[1] / 4, p[2] / 4) for p in (b if s > 0 else b[::-1])]])
-    seg, pit, tl = (6, .235, .40) if near else (3, .30, 99)
+    seg, pit, tl = (6, .235, .40) if near else (2, .50, 99) if MINI else (3, .30, 99)
     def run(x, y0, dx, dy, length):
         """One column of barrel tiles climbing from the eave."""
         L = np.array((dx, dy, pitch)); hl = math.hypot(dx, dy); L = L / np.linalg.norm(L); sd = np.array((-dy, dx, 0)) / hl; up = np.cross(sd, L); up = up if up[2] > 0 else -up; T = length * math.sqrt(1 + pitch * pitch); k = max(1, round(T / tl)) if tl < 50 else 1
@@ -78,15 +87,15 @@ def roof(m, W, D, z, near, rnd, hip, over=.45, pitch=.36):
             x = -hw + .3 + i * .62
             for s in (-1, 1): m.box((x, cy + s * (hd - .24), z - .10 + .24 * pitch * .4), (.09, .52, .11), 'wood', RAFT, Matrix.Rotation(-s * math.atan(pitch), 4, 'X'), .008)
         g = [(-hw, cy - hd - .06, z - .0), (hw, cy - hd - .06, z - .03)]; m.tube(g, .065, 'paint', (.22, .13, .08), 8); m.tube([(hw - .7, cy - hd - .06, z - .04), (W / 2 - .18, -.07, z - .45), (W / 2 - .18, -.07, .1)], .042, 'paint', (.22, .13, .08), 8)
-    for x, y in ((-W * .28, D * .66),) + (((W * .3, D * .4),) if W > 6.5 else ()): h = H(x, y); m.box((x, y, h + .35), (.62, .48, 1.5), 'plaster', (.85, .83, .8), None, .02); m.box((x, y, h + 1.13), (.76, .62, .09), 'limestone', STONE, None, .015); [m.tube([(x + k * .16, y, h + 1.15), (x + k * .16, y, h + 1.42)], .09, 'clay', (.8, .7, .65), 8) for k in (-1, 1)]
+    for x, y in ((-W * .28, D * .66),) + (((W * .3, D * .4),) if W > 6.5 else ()): h = H(x, y); m.box((x, y, h + .35), (.62, .48, 1.5), 'plaster', (.85, .83, .8), None, .02); m.box((x, y, h + 1.13), (.76, .62, .09), 'limestone', STONE, None, .015); [None if MINI else m.tube([(x + k * .16, y, h + 1.15), (x + k * .16, y, h + 1.42)], .09, 'clay', (.8, .7, .65), 8) for k in (-1, 1)]
 def balcony(m, P, u, a, z, w, near, rnd):
     bx(m, P, u, a + w / 2, z - .08, .42, (w, .92, .14), 'limestone', STONE, .02); d = .84; pts = [P(a + .04, z, 0), P(a + .04, z, -d), P(a + w - .04, z, -d), P(a + w - .04, z, 0)]
     for h in (.08, .98): m.tube([p + (0, 0, h) for p in pts], .018, 'paint', IRON, 6)
     for p, q in zip(pts, pts[1:]):
-        k = max(1, int(np.linalg.norm(q - p) / (.115 if near else .3))); [m.tube([p + (q - p) * i / k + (0, 0, .08), p + (q - p) * i / k + (0, 0, .98)], .0075, 'paint', IRON, 4, False) for i in range(k + 1)]
+        k = max(1, int(np.linalg.norm(q - p) / (.115 if near else 2 if MINI else .3))); [m.tube([p + (q - p) * i / k + (0, 0, .08), p + (q - p) * i / k + (0, 0, .98)], .0075, 'paint', IRON, 4, False) for i in range(k + 1)]
     for s in (.15, .85): bx(m, P, u, a + w * s, z - .28, .25, (.1, .42, .24), 'limestone', STONE, .02)
 def house(name, W, D, floors, shut, seed, near, hip=False, balc=None, door=1):
-    rnd = random.Random(seed); m = Mesh(); fh = 2.95; H = floors * fh + .35; base = -7.0; cols = max(2, int(W / 2.15)); sp = W / cols
+    rnd = random.Random(seed); m = Few() if MINI else Mesh(); fh = 2.95; H = floors * fh + .35; base = -7.0; cols = max(2, int(W / 2.15)); sp = W / cols
     faces = [((-W / 2, 0, 0), (1, 0, 0), W, 0), ((W / 2, 0, 0), (0, 1, 0), D, 1), ((W / 2, D, 0), (-1, 0, 0), W, 2), ((-W / 2, D, 0), (0, -1, 0), D, 3)]
     for o, u, w, k in faces:
         n = cols if k % 2 == 0 else max(1, int(w / 3)); sp = w / n; holes, kinds = [], []
@@ -115,7 +124,7 @@ SPEC = [('a', 6.6, 7.0, 2, 'sea', 3, False, (1, 1), 1), ('b', 8.6, 7.4, 2, 'gree
 if __name__ == '__main__':
     reset(); objs = []; tris = {}
     for k, (n, W, D, f, sh, seed, hip, bal, door) in enumerate(SPEC):
-        for near in (True, False): o = house(f'{n}_{"near" if near else "far"}', W, D, f, SHUT[sh], seed, near, hip, bal, door); o.location = (k * 20, 0 if near else 40, 0); objs.append(o); tris[o.name] = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        for i, kind in enumerate(('near', 'far', 'mini')): MINI = kind == 'mini'; o = house(f'{n}_{kind}', W, D, f, SHUT[sh], seed, kind == 'near', hip, bal, door); o.location = (k * 20, i * 40, 0); objs.append(o); tris[o.name] = sum(len(p.vertices) - 2 for p in o.data.polygons)
     bpy.context.view_layer.update(); ao(objs, 20, 1.6, .75, .2); print('TRIS', tris); locs = [tuple(o.location) for o in objs]
     for o in objs: o.location = (0, 0, 0)
     out = os.path.join(HERE, '../../out/houses.glb'); export(out); print('HOUSES', os.path.getsize(out) // 1024, 'KB')
