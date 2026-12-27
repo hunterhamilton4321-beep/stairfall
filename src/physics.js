@@ -4,8 +4,8 @@ import { clamp, lerp, wrap } from './track.js';
 export const DT = 1 / 120;
 export const TUNE = {
   gravity: 9.81,
-  pedal: 11, pedalTop: 27,        // push from a standstill, and the speed where pedalling stops helping (m/s)
-  brake: 15, drag: 0.0036, roll: 0.25,
+  pedal: 5.4, pedalTop: 14.5,        // push from a standstill, and the speed where pedalling stops helping (m/s)
+  brake: 15, drag: 0.0062, roll: 0.25,
   grip: 14.5, stairGrip: 0.74,        // sideways grip in m/s2; share left on stairs
   tightest: 2.6,                     // turning radius at walking pace
   steerIn: 5.5, steerOut: 9,         // how fast a key press becomes steering

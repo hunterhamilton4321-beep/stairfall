@@ -8,3 +8,4 @@
 - Before tuning detail distances, list who actually uses the triangles; the "light" distant houses were the biggest cost, not the detailed near ones.
 - Generated models: check that faces point outwards. The bike and gloves were inside-out from stage 1 and only a Retina close-up showed it. `kit.py` now turns tubes and lathes itself; look at close-ups, not just whole-screen shots.
 - A clean test browser hides update bugs. Every publish must also pass `node tests/update.mjs <last published dist> dist` (a returning player with a warm cache). Load game files only through `file()` in `src/files.js`, which fingerprints the address.
+- Speed: "way too slow" (stage 3) was answered with +50% top speed, which was too much: holding W left the ramps at 73 km/h and landed 17 m on, in the wall. Top speed is back to about 55 km/h with the calmer steering. Change speed in small steps, and run `node tests/ramps.mjs` to see what each ramp does to someone just holding W.
