@@ -12,22 +12,22 @@ export const TOWN = {
   spawn: 4,
   finish: 489,
   segments: [
-    { len: 10, grade: -0.07, w: 2.425 }, { len: 6, grade: -0.15, w: 2.25 }, { len: 11, turn: 30, grade: -0.16, w: 2.2 }, { len: 4, grade: -0.16, w: 2.2 }, { len: 13, turn: -34, grade: -0.15, w: 2.2 }, { len: 5, turn: 4, grade: -0.12, w: 2.15 },
-    { len: 30, grade: -0.27, w: 2.1, stairs: 1 }, // 49: the first staircase
-    { len: 11, grade: -0.1, w: 2.25 }, { len: 3.5, grade: 0.17, w: 2.25, ramp: true }, { len: 6, gap: true, drop: 1.35, w: 2.25, reach: [-11, 16] }, { len: 6, grade: -0.26, w: 2.35, ramp: true }, { len: 6, grade: -0.13, w: 2.35 }, { len: 9.5, turn: 90, grade: -0.06, w: 2.35 },
-    { len: 22, grade: -0.13, w: 2.25 }, { len: 11, turn: -90, grade: -0.07, w: 2.35 }, // 121: along the terrace, then down again
-    { len: 18, grade: -0.28, w: 2, stairs: 1 }, { len: 14, grade: -0.05, w: 3.225 }, // 154: narrow stairs into the little square
-    { len: 8, turn: 45, grade: -0.03, w: 2.35 }, { len: 12, grade: -0.17, w: 2.25 }, { len: 12, turn: -90, grade: -0.10, w: 2.35 }, { len: 12, grade: -0.17, w: 2.25 }, { len: 8, turn: 45, grade: -0.04, w: 2.35 }, // 186: round the houses (or jump it)
-    { len: 10, grade: -0.13, w: 2.25 }, { len: 7, turn: -60, grade: -0.10, w: 2.15 }, { len: 7, turn: 60, grade: -0.10, w: 2.15 }, { len: 10.5, turn: -90, grade: -0.07, w: 2.35 }, // 238: chicane and hairpin
-    { len: 22.5, grade: -0.15, w: 2.25 }, { len: 4, grade: -0.08, w: 2.25 }, { len: 3.5, grade: 0.16, w: 2.25, ramp: true }, { len: 7, gap: true, drop: 1.7, w: 2.25, reach: [-9, 16] }, { len: 6, grade: -0.27, w: 2.35, ramp: true }, { len: 8, grade: -0.12, w: 2.35 }, { len: 10, turn: 90, grade: -0.06, w: 2.35 }, // 272.5: the second gap
-    { len: 6, grade: -0.05, w: 2.35 }, { len: 8, turn: -45, grade: -0.03, w: 2.35 }, { len: 14, grade: -0.18, w: 2.25 }, { len: 12, turn: 90, grade: -0.12, w: 2.35 }, { len: 14, grade: -0.18, w: 2.25 }, { len: 8, turn: -45, grade: -0.04, w: 2.35 }, // 339.5: round again (or the covered stairs)
-    { len: 3, grade: -0.10, w: 2.425 }, { len: 24, grade: -0.26, w: 2.525, stairs: 1.2 }, { len: 5, grade: -0.08, w: 2.525 }, { len: 19, turn: 60, grade: -0.08, w: 2.525 }, // 398.5: the harbour steps
-    { len: 45, grade: -0.055, w: 2.625 }, { len: 24, grade: -0.01, w: 2.925 },
+    { len: 10, grade: -0.07, w: 2.3 }, { len: 6, grade: -0.15, w: 2.0 }, { len: 11, turn: 30, grade: -0.16, w: 1.95 }, { len: 4, grade: -0.16, w: 1.95 }, { len: 13, turn: -34, grade: -0.15, w: 1.95 }, { len: 5, turn: 4, grade: -0.12, w: 1.9 },
+    { len: 30, grade: -0.27, w: 1.85, stairs: 1 }, // 49: the first staircase
+    { len: 11, grade: -0.1, w: 2.0 }, { len: 3.5, grade: 0.17, w: 2.0, ramp: true }, { len: 6, gap: true, drop: 1.35, w: 2.0, reach: [-11, 16] }, { len: 6, grade: -0.26, w: 2.1, ramp: true }, { len: 6, grade: -0.13, w: 2.2 }, { len: 9.5, turn: 90, grade: -0.06, w: 2.1 },
+    { len: 22, grade: -0.13, w: 2.0 }, { len: 11, turn: -90, grade: -0.07, w: 2.1 }, // 121: along the terrace, then down again
+    { len: 18, grade: -0.28, w: 1.75, stairs: 1 }, { len: 14, grade: -0.05, w: 3.1 }, // 154: narrow stairs into the little square
+    { len: 8, turn: 45, grade: -0.03, w: 2.1 }, { len: 12, grade: -0.17, w: 2.0 }, { len: 12, turn: -90, grade: -0.10, w: 2.1 }, { len: 12, grade: -0.17, w: 2.0 }, { len: 8, turn: 45, grade: -0.04, w: 2.1 }, // 186: round the houses (or jump it)
+    { len: 10, grade: -0.13, w: 2.0 }, { len: 7, turn: -60, grade: -0.10, w: 1.9 }, { len: 7, turn: 60, grade: -0.10, w: 1.9 }, { len: 10.5, turn: -90, grade: -0.07, w: 2.2 }, // 238: chicane and hairpin
+    { len: 22.5, grade: -0.15, w: 2.0 }, { len: 4, grade: -0.08, w: 2.0 }, { len: 3.5, grade: 0.16, w: 2.0, ramp: true }, { len: 7, gap: true, drop: 1.7, w: 2.0, reach: [-9, 16] }, { len: 6, grade: -0.27, w: 2.1, ramp: true }, { len: 8, grade: -0.12, w: 2.2 }, { len: 10, turn: 90, grade: -0.06, w: 2.2 }, // 272.5: the second gap
+    { len: 6, grade: -0.05, w: 2.1 }, { len: 8, turn: -45, grade: -0.03, w: 2.1 }, { len: 14, grade: -0.18, w: 2.0 }, { len: 12, turn: 90, grade: -0.12, w: 2.1 }, { len: 14, grade: -0.18, w: 2.0 }, { len: 8, turn: -45, grade: -0.04, w: 2.1 }, // 339.5: round again (or the covered stairs)
+    { len: 3, grade: -0.10, w: 2.3 }, { len: 24, grade: -0.26, w: 2.4, stairs: 1.2 }, { len: 5, grade: -0.08, w: 2.4 }, { len: 19, turn: 60, grade: -0.08, w: 2.4 }, // 398.5: the harbour steps
+    { len: 45, grade: -0.055, w: 2.5 }, { len: 24, grade: -0.01, w: 2.8 },
   ],
   // Shortcuts run straight on where the road bends away. The segment marked flex takes up whatever length is left; adj segments absorb the height difference.
   branches: [
-    { name: 'jump', seg: 17, segs: 5, segments: [{ len: 10, grade: -0.04, w: 2.05 }, { len: 4, grade: -0.05, w: 1.85, adj: 1 }, { len: 3.5, grade: 0.16, w: 1.85, ramp: true }, { len: 8.5, gap: true, drop: 2.1, w: 1.85, reach: [-10, 4] }, { len: 6.5, grade: -0.28, w: 1.95, ramp: true }, { flex: true, grade: -0.10, w: 2.05, adj: 1 }] },
-    { name: 'steps', seg: 34, segs: 5, segments: [{ len: 9, grade: -0.04, w: 1.85 }, { len: 24, grade: -0.24, w: 1.45, stairs: 1, adj: 1 }, { flex: true, grade: -0.06, w: 1.75 }] },
+    { name: 'jump', seg: 17, segs: 5, segments: [{ len: 10, grade: -0.04, w: 1.9 }, { len: 4, grade: -0.05, w: 1.7, adj: 1 }, { len: 3.5, grade: 0.16, w: 1.7, ramp: true }, { len: 8.5, gap: true, drop: 2.1, w: 1.7, reach: [-10, 4] }, { len: 6.5, grade: -0.28, w: 1.8, ramp: true }, { flex: true, grade: -0.10, w: 1.9, adj: 1 }] },
+    { name: 'steps', seg: 34, segs: 5, segments: [{ len: 9, grade: -0.04, w: 1.7 }, { len: 24, grade: -0.24, w: 1.3, stairs: 1, adj: 1 }, { flex: true, grade: -0.06, w: 1.6 }] },
   ],
 };
 

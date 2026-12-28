@@ -15,14 +15,14 @@ export function createView(cam) {
       }
       const st = bike.st, target = (st.yF + st.yR) / 2, k = s.steady ? 70 : 210, d = s.steady ? 17 : 19, ref = r.ground ? r.vy : r.vy; s.vy += (-(s.y - (s.steady ? r.y : target)) * k - (s.vy - ref) * d) * dt; s.y += s.vy * dt; s.y = clamp(s.y, target - .12, target + .07);
       const rough = r.ground ? (r.stairs ? .5 : .13) * clamp(r.speed / 9, 0, 1.3) + r.skid * .22 : .03; s.shake = Math.max(rough, s.shake * Math.exp(-dt * 4.5)); s.kick *= Math.exp(-dt * 5.5);
-      s.pitch = lerp(s.pitch, r.pitch * (r.ground ? .8 : .95) - (r.ground ? 0 : .13), 1 - Math.exp(-dt * (r.ground ? (s.steady ? 5 : 8.5) : 12))); s.roll = lerp(s.roll, r.lean * (s.steady ? .1 : .3), 1 - Math.exp(-dt * 9)); s.yaw += wrap(r.yaw - s.yaw) * (1 - Math.exp(-dt * (r.ground ? 11 : 20)));
-      { const lag = wrap(r.yaw - s.yaw); if (Math.abs(lag) > .055) s.yaw += lag - Math.sign(lag) * .055; } s.look = lerp(s.look, clamp(r.ground ? (r.lat / Math.max(5, r.speed)) * .11 : r.steer * .1, -.2, .2), 1 - Math.exp(-dt * 6)); s.fov = lerp(s.fov, 77 + 20 * clamp((r.speed - 3) / 19, 0, 1) ** 1.1 + (r.ground ? 0 : 2.5), 1 - Math.exp(-dt * 3.5));
+      s.pitch = lerp(s.pitch, r.pitch * (r.ground ? .8 : .95) - (r.ground ? 0 : .13), 1 - Math.exp(-dt * (r.ground ? (s.steady ? 5 : 8.5) : 12))); s.roll = lerp(s.roll, r.lean * (s.steady ? .12 : .42), 1 - Math.exp(-dt * 9)); s.yaw += wrap(r.yaw - s.yaw) * (1 - Math.exp(-dt * 20));
+      s.look = lerp(s.look, clamp(r.ground ? (r.lat / Math.max(5, r.speed)) * .24 : r.steer * .16, -.26, .26), 1 - Math.exp(-dt * 6)); s.fov = lerp(s.fov, 77 + 14 * clamp((r.speed - 2) / 13, 0, 1) ** 1.2 + (r.ground ? 0 : 2.5), 1 - Math.exp(-dt * 3.5));
     },
     apply(r, grip) {
       if (s.crash) { const c = s.crash; cam.position.copy(c.p); cam.quaternion.copy(c.q); cam.position.x += n(47, 1) * .04 * c.hit; cam.position.y += n(53, 2) * .04 * c.hit; cam.fov = lerp(cam.fov, 78, .08); cam.updateProjectionMatrix(); return; }
       const a = s.steady ? .12 : 1, sh = s.shake * a; fwd.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
       off.set(-Math.sin(r.lean) * 1.05, 1.61 - s.kick * .17 * (s.steady ? .4 : 1), .05).applyAxisAngle(THREE.Object3D.DEFAULT_UP, r.yaw); cam.position.set(r.x + off.x, s.y + off.y + n(61, 0) * .011 * sh, r.z + off.z).addScaledVector(fwd, Math.sin(s.pitch) * -.5);
-      e.set(-.335 + s.pitch - s.kick * .13 * (s.steady ? .4 : 1) + n(57, 1.3) * .011 * sh, s.yaw + s.look + n(43, 4.2) * .007 * sh, s.roll + n(49, 2.7) * .012 * sh); const gx = grip.x - cam.position.x, gz = grip.z - cam.position.z, down = Math.atan2(grip.y - cam.position.y, Math.max(.05, gx * fwd.x + gz * fwd.z)), limit = Math.atan(Math.tan(s.fov * Math.PI / 360) * (s.steady ? .85 : .89));
+      e.set(-.335 + s.pitch - s.kick * .13 * (s.steady ? .4 : 1) + n(57, 1.3) * .011 * sh, s.yaw + s.look + n(43, 4.2) * .007 * sh, s.roll + n(49, 2.7) * .012 * sh); const gx = grip.x - cam.position.x, gz = grip.z - cam.position.z, down = Math.atan2(grip.y - cam.position.y, Math.max(.05, gx * fwd.x + gz * fwd.z)), limit = Math.atan(Math.tan(s.fov * Math.PI / 360) * .9);
       if (e.x - down > limit) e.x = down + limit; // the hands never leave the picture
       cam.quaternion.setFromEuler(e); cam.fov = s.fov; cam.updateProjectionMatrix();
     },

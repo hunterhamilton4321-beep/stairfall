@@ -9,7 +9,7 @@ export function createRecords(store) {
     get: (m) => data[m],
     // Files a finished run. Returns where it placed (0 = new best, -1 = outside the list).
     add(m, run) { const d = data[m], old = d.times[0] ?? null; d.times.push(run.time); d.times.sort((a, b) => a - b); const place = d.times.indexOf(run.time); d.times.length = Math.min(d.times.length, KEEP); if (place === 0) d.best = run; let saved = true; try { store.setItem(key(m), JSON.stringify(d)); } catch { saved = false; } return { place: place < KEEP ? place : -1, old, saved }; },
-    prefs: { load() { try { return JSON.parse(store.getItem('stairfall.prefs2')) || {}; } catch { return {}; } }, save(p) { try { store.setItem('stairfall.prefs2', JSON.stringify(p)); } catch { /* private browsing: settings last until the tab closes */ } } },
+    prefs: { load() { try { return JSON.parse(store.getItem('stairfall.prefs')) || {}; } catch { return {}; } }, save(p) { try { store.setItem('stairfall.prefs', JSON.stringify(p)); } catch { /* private browsing: settings last until the tab closes */ } } },
   };
 }
 export const clock = (t) => { const c = Math.max(0, Math.round(t * 100)), m = Math.floor(c / 6000), s = Math.floor((c % 6000) / 100); return `${m}:${String(s).padStart(2, '0')}.${String(c % 100).padStart(2, '0')}`; };
